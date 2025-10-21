@@ -4,6 +4,8 @@ import io.hhplus.tdd.database.UserPointTable;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 public class PointServiceTest {
 
@@ -12,12 +14,16 @@ public class PointServiceTest {
      */
     @Test
     public void 포인트_충천() {
+        // given
         UserPointTable userPointTable = new UserPointTable();
         PointService pointService = new PointService(userPointTable);
         long id = 1L;
         long changePoint = 10;
+
+        // when
         pointService.charge(id, changePoint);
 
+        // then
         assertThat(userPointTable.selectById(id).point()).isEqualTo(changePoint);
     }
 
@@ -26,16 +32,19 @@ public class PointServiceTest {
      */
     @Test
     public void 포인트_사용() {
+        // given
         UserPointTable userPointTable = new UserPointTable();
         PointService pointService = new PointService(userPointTable);
         long id = 1L;
         long changePoint = 10;
         pointService.charge(id, changePoint);
-
         assertThat(userPointTable.selectById(id).point()).isEqualTo(changePoint);
 
+        // when
         long usePoint = 5;
         pointService.use(id, usePoint);
+
+        // then
         assertThat(userPointTable.selectById(id).point()).isEqualTo(changePoint - usePoint);
     }
 
@@ -44,6 +53,7 @@ public class PointServiceTest {
      */
     @Test
     public void 포인트_부족() {
+        // given
         UserPointTable userPointTable = new UserPointTable();
         PointService pointService = new PointService(userPointTable);
         long id = 1L;
@@ -52,8 +62,11 @@ public class PointServiceTest {
 
         assertThat(userPointTable.selectById(id).point()).isEqualTo(changePoint);
 
+        // when
         long usePoint = 15;
         pointService.use(id, usePoint);
+
+        // then
         assertThat(userPointTable.selectById(id).point()).isPositive();
     }
 
@@ -62,6 +75,19 @@ public class PointServiceTest {
      */
     @Test
     public void 포인트_조회() {
+        // given
+        UserPointTable userPointTable = new UserPointTable();
+        PointService pointService = new PointService(userPointTable);
+        long id = 1L;
+        long changePoint = 10;
+        pointService.charge(id, changePoint);
+        assertThat(userPointTable.selectById(id).point()).isEqualTo(changePoint);
+
+        // when
+        UserPoint userPoint = pointService.find(id);
+
+        // then
+        assertThat(userPoint).isEqualTo(userPointTable.selectById(id));
     }
 
     /**
