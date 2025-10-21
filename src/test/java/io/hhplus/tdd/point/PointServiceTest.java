@@ -1,5 +1,6 @@
 package io.hhplus.tdd.point;
 
+import io.hhplus.tdd.database.PointHistoryTable;
 import io.hhplus.tdd.database.UserPointTable;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +19,8 @@ public class PointServiceTest {
     public void 포인트_충천() {
         // given
         UserPointTable userPointTable = new UserPointTable();
-        PointService pointService = new PointService(userPointTable);
+        PointHistoryTable pointHistoryTable = new PointHistoryTable();
+        PointService pointService = new PointService(userPointTable, pointHistoryTable);
         long id = 1L;
         long changePoint = 10;
 
@@ -36,7 +38,8 @@ public class PointServiceTest {
     public void 포인트_사용() {
         // given
         UserPointTable userPointTable = new UserPointTable();
-        PointService pointService = new PointService(userPointTable);
+        PointHistoryTable pointHistoryTable = new PointHistoryTable();
+        PointService pointService = new PointService(userPointTable, pointHistoryTable);
         long id = 1L;
         long changePoint = 10;
         pointService.charge(id, changePoint);
@@ -57,7 +60,8 @@ public class PointServiceTest {
     public void 포인트_부족() {
         // given
         UserPointTable userPointTable = new UserPointTable();
-        PointService pointService = new PointService(userPointTable);
+        PointHistoryTable pointHistoryTable = new PointHistoryTable();
+        PointService pointService = new PointService(userPointTable, pointHistoryTable);
         long id = 1L;
         long changePoint = 10;
         pointService.charge(id, changePoint);
@@ -79,7 +83,8 @@ public class PointServiceTest {
     public void 포인트_조회() {
         // given
         UserPointTable userPointTable = new UserPointTable();
-        PointService pointService = new PointService(userPointTable);
+        PointHistoryTable pointHistoryTable = new PointHistoryTable();
+        PointService pointService = new PointService(userPointTable, pointHistoryTable);
         long id = 1L;
         long changePoint = 10;
         pointService.charge(id, changePoint);
@@ -99,11 +104,15 @@ public class PointServiceTest {
     public void 포인트_내역_조회() {
         // given
         UserPointTable userPointTable = new UserPointTable();
-        PointService pointService = new PointService(userPointTable);
+        PointHistoryTable pointHistoryTable = new PointHistoryTable();
+        PointService pointService = new PointService(userPointTable, pointHistoryTable);
         long id = 1L;
         long changePoint = 10;
         pointService.charge(id, changePoint);
         assertThat(userPointTable.selectById(id).point()).isEqualTo(changePoint);
+        long usePoint = 5;
+        pointService.use(id, usePoint);
+        assertThat(userPointTable.selectById(id).point()).isPositive();
 
         // when
         List<PointHistory> history = pointService.history(id);
