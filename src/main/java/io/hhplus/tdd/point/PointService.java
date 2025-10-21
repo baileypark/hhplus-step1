@@ -15,7 +15,7 @@ public class PointService {
     }
 
     public UserPoint find(long id) {
-        return new UserPoint(id, 0, 0);
+        return userPointTable.selectById(id);
     }
 
     public List<PointHistory> history(long id) {
