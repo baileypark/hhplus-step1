@@ -27,6 +27,8 @@ public class PointService {
     }
 
     public UserPoint use(long id, long amount) {
-        return new UserPoint(id, amount, 0);
+        long currentPoint = userPointTable.selectById(id).point();
+        long balancePoint = currentPoint - amount;
+        return userPointTable.insertOrUpdate(id, balancePoint);
     }
 }
