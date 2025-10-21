@@ -3,6 +3,8 @@ package io.hhplus.tdd.point;
 import io.hhplus.tdd.database.UserPointTable;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -95,5 +97,18 @@ public class PointServiceTest {
      */
     @Test
     public void 포인트_내역_조회() {
+        // given
+        UserPointTable userPointTable = new UserPointTable();
+        PointService pointService = new PointService(userPointTable);
+        long id = 1L;
+        long changePoint = 10;
+        pointService.charge(id, changePoint);
+        assertThat(userPointTable.selectById(id).point()).isEqualTo(changePoint);
+
+        // when
+        List<PointHistory> history = pointService.history(id);
+
+        // then
+        assertThat(history).isNotEmpty();
     }
 }
