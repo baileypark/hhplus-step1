@@ -26,7 +26,17 @@ public class PointServiceTest {
      */
     @Test
     public void 포인트_사용() {
+        UserPointTable userPointTable = new UserPointTable();
+        PointService pointService = new PointService(userPointTable);
+        Long id = 1L;
+        int changePoint = 10;
+        pointService.charge(id, changePoint);
 
+        assertThat(userPointTable.selectById(id).point()).isEqualTo(changePoint);
+
+        int usePoint = 5;
+        pointService.use(id, usePoint);
+        assertThat(userPointTable.selectById(id).point()).isEqualTo(changePoint - usePoint);
     }
 
     /**
