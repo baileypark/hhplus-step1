@@ -14,7 +14,8 @@ public class PointServiceTest {
 
     /**
      * PATCH  /point/{id}/charge : 포인트를 충전한다.
-     * 1번 아이디에 30포인트를 충전해서, userPointTable의 1번 아이디의 포인트와 30포인트를 비교
+     * 1번 아이디에 30포인트와 20포인트를 충전해서, userPointTable의 1번 아이디의 포인트와 50포인트를 비교
+     * + 기존 값을 가져와서 더하는 코드 추가
      * 지금 생각해보니, 위의 내용은 충전보다는 조회에 가까운 것 같음
      * 차라리 포인트를 비교하는 것보다 행위 자체가 이루어진 것을 확인하는 게 낫다고 보고 Verify를 썼는데
      * Mock이 아니라는 예외(NotAMockException)가 생김. 조금 더 공부해봐야 할 듯
@@ -27,12 +28,15 @@ public class PointServiceTest {
         PointService pointService = new PointService(userPointTable, pointHistoryTable);
         long id = 1L;
         long changePoint = 30;
+        long changePoint2 = 20;
+
 
         // when
         pointService.charge(id, changePoint);
+        pointService.charge(id, changePoint2);
 
         // then
-        assertThat(userPointTable.selectById(id).point()).isEqualTo(changePoint);
+        assertThat(userPointTable.selectById(id).point()).isEqualTo(changePoint + changePoint2);
         // verify(userPointTable, times(1)).selectById(id);
     }
 
