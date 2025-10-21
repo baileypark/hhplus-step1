@@ -28,7 +28,8 @@ public class PointService {
 
     public UserPoint use(long id, long amount) {
         long currentPoint = userPointTable.selectById(id).point();
-        long balancePoint = currentPoint - amount;
+        long balancePoint = (currentPoint - amount)<0?currentPoint:currentPoint - amount;
+        // TODO: 성공실패에 대한 결과를 UserPoint가 아닌 결과로 리턴
         return userPointTable.insertOrUpdate(id, balancePoint);
     }
 }
