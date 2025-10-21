@@ -14,8 +14,8 @@ public class PointServiceTest {
     public void 포인트_충천() {
         UserPointTable userPointTable = new UserPointTable();
         PointService pointService = new PointService(userPointTable);
-        Long id = 1L;
-        int changePoint = 10;
+        long id = 1L;
+        long changePoint = 10;
         pointService.charge(id, changePoint);
 
         assertThat(userPointTable.selectById(id).point()).isEqualTo(changePoint);
@@ -28,13 +28,13 @@ public class PointServiceTest {
     public void 포인트_사용() {
         UserPointTable userPointTable = new UserPointTable();
         PointService pointService = new PointService(userPointTable);
-        Long id = 1L;
-        int changePoint = 10;
+        long id = 1L;
+        long changePoint = 10;
         pointService.charge(id, changePoint);
 
         assertThat(userPointTable.selectById(id).point()).isEqualTo(changePoint);
 
-        int usePoint = 5;
+        long usePoint = 5;
         pointService.use(id, usePoint);
         assertThat(userPointTable.selectById(id).point()).isEqualTo(changePoint - usePoint);
     }
@@ -44,7 +44,17 @@ public class PointServiceTest {
      */
     @Test
     public void 포인트_부족() {
+        UserPointTable userPointTable = new UserPointTable();
+        PointService pointService = new PointService(userPointTable);
+        long id = 1L;
+        long changePoint = 10;
+        pointService.charge(id, changePoint);
 
+        assertThat(userPointTable.selectById(id).point()).isEqualTo(changePoint);
+
+        long usePoint = 15;
+        pointService.use(id, usePoint);
+        assertThat(userPointTable.selectById(id).point()).isPositive();
     }
 
     /**
